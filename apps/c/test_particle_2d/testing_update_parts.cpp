@@ -475,7 +475,13 @@ int main(int argc, char **argv) {
                              ops_arg_dat(grid, 2, sten_loc, "double", OPS_READ));
 
 
-  exit(-1);
+  // let every rank finish printing before shutdown; ops_exit() segfaults in ops_mpi_exit
+  fflush(nullptr);
+#ifdef OPS_MPI
+  MPI_Barrier(OPS_MPI_GLOBAL);
+  MPI_Finalize();
+#endif
+  return 0;
 
   //ops_exit();
 
